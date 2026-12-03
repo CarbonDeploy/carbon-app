@@ -65,7 +65,13 @@ export const buildTokenList = (tokenList: TokenList[]): Token[] => {
       if (!token.address) continue;
       if (!token.symbol) continue;
       if (token.address === config.addresses.tokens.ZERO) continue;
-      const address = getAddress(token.address);
+      // External lists can ship malformed addresses; skip them instead of failing the whole list
+      let address: string;
+      try {
+        address = getAddress(token.address);
+      } catch {
+        continue;
+      }
       if (record.has(address)) continue;
       record.set(address, { ...token, address });
     }
