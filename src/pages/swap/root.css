@@ -109,3 +109,9 @@
   background: var(--main-gradient);
 }
 
+
+/* The widget's wallet picker (a dialog, or a drawer on narrow screens) is portaled to <body>, outside .swap-widget, and ignores the widget theme */
+.MuiDialog-root .MuiDialog-paper,
+.MuiDrawer-root .MuiDrawer-paper {
+  background-color: rgb(17, 31, 36);
+}
