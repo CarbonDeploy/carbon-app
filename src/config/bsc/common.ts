@@ -35,11 +35,11 @@ const popularTokens = [
 export const commonConfig: AppConfig = {
   mode: 'development',
   appName: 'BSC - DNAX DeFi',
-  appUrl: 'https://dex.dnax.us',
+  appUrl: 'https://carbon-app-4qox9.ondigitalocean.app',
   carbonApi: 'https://159.65.50.90.sslip.io/v1/',
-  selectedConnectors: ['MetaMask', 'WalletConnect', 'Coinbase Wallet', 'Safe'],
+  selectedConnectors: ['MetaMask', 'Coinbase Wallet', 'Safe'],
   blockedConnectors: ['Tailwind', 'Compass Wallet', 'Seif'],
-  walletConnectProjectId: '58ec9bbdd29b5b2520b2a13587f00474',
+  walletConnectProjectId: 'YOUR_WALLET_CONNECT_PROJECT_ID', // Add your project ID
   policiesLastUpdated: '27 Sep, 2025',
   externalLinks: {
     duneDashboard:

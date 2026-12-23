@@ -138,7 +138,7 @@ export const SwapPage = () => {
     ...staticWidgetConfig,
     walletConfig: {
       walletConnect: {
-        projectId: '58ec9bbdd29b5b2520b2a13587f00474',
+        projectId: 'f9d8863ab6c03f2293d7d56d7c0c0853',
       },
       coinbase: {
         appName: 'DNA',
