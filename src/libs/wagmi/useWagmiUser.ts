@@ -55,7 +55,11 @@ export const useWagmiUser = ({
   const signingAccount = walletAccount || user;
   const screening = useWalletScreening(signingAccount);
 
-  const { data: client } = useConnectorClient<Config>({ chainId });
+  // On another network this fails and isn't retried, so wait for the switch
+  const { data: client } = useConnectorClient<Config>({
+    chainId,
+    query: { enabled: isSupportedNetwork },
+  });
 
   const [signer, setSigner] = useState<JsonRpcSigner>();
   useEffect(() => {

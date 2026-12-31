@@ -49,11 +49,18 @@ const get = async <T>(
 };
 
 const carbonApi = {
+  /** Return true if the visitor's location is blocked. Throws if it could not be checked */
   getCheck: async (): Promise<boolean> => {
     if (config.mode === 'development') return false;
-    const res = await fetch(`/api/check`, { cache: 'no-store' });
-    // Anything but an explicit `false` counts as blocked
-    return (await res.json().catch(() => null)) !== false;
+    const res = await fetch(`/api/check`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10_000),
+    });
+    const isBlocked = await res.json();
+    if (typeof isBlocked !== 'boolean') {
+      throw new Error('Location could not be checked');
+    }
+    return isBlocked;
   },
   /** Return true if the wallet is sanctioned. Throws if it could not be checked */
   screenWallet: async (address: string): Promise<boolean> => {

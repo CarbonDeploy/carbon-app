@@ -3,6 +3,12 @@
 
 <head>
   <meta charset="utf-8" />
+  <script>
+    // The hosting address serves the same files: always use the main address
+    if (location.hostname === 'carbon-app-4qox9.ondigitalocean.app') {
+      location.replace('https://dex.dnax.us' + location.pathname + location.search + location.hash);
+    }
+  </script>
   <link rel="icon" href="/dna_favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#000000" />
