@@ -3,6 +3,7 @@ import { useWagmiTenderly } from 'libs/wagmi/useWagmiTenderly';
 import { useWagmiNetwork } from 'libs/wagmi/useWagmiNetwork';
 import { useWagmiImposter } from 'libs/wagmi/useWagmiImposter';
 import { useWagmiUser } from 'libs/wagmi/useWagmiUser';
+import { useCloseModalsOnAccountChange } from 'libs/wagmi/useCloseModalsOnAccountChange';
 import { CarbonWagmiCTX } from './context';
 import { Contract, TransactionRequest } from 'ethers';
 import { NATIVE_TOKEN_ADDRESS } from 'utils/tokens';
@@ -46,6 +47,8 @@ export const CarbonWagmiProvider: FC<{ children: ReactNode }> = ({
     imposterAccount,
     setImposterAccount,
   });
+
+  useCloseModalsOnAccountChange(user);
 
   const openConnect = useCallback(() => openModal('wallet'), [openModal]);
   // An open confirmation window keeps the function it was given, so read the signer when it's used

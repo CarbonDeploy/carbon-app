@@ -6,9 +6,20 @@ export const useRestrictedCountry = () => {
   const { openModal } = useModal();
   /** Return true if check pass, else open modal & return false */
   const checkRestriction = useCallback(async () => {
-    const isBlocked = await carbonApi.getCheck();
-    if (!isBlocked) return true;
-    openModal('restrictedCountry');
+    try {
+      const isBlocked = await carbonApi.getCheck();
+      if (!isBlocked) return true;
+      openModal('restrictedCountry');
+    } catch (error) {
+      console.error(error);
+      openModal('genericInfo', {
+        variant: 'warning',
+        title: 'Location Check Unavailable',
+        text: 'We could not check your location. Please try again in a moment.',
+        buttonLabel: 'OK',
+        onConfirm: () => {},
+      });
+    }
     return false;
   }, [openModal]);
   return { checkRestriction };
