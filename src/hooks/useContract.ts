@@ -10,7 +10,7 @@ export const useVoucher = () => {
   const { provider, signer } = useWagmi();
   const address = config.addresses.carbon.voucher;
   return useQuery({
-    queryKey: ['contract', 'voucher'],
+    queryKey: ['contract', 'voucher', signer?.address],
     queryFn: () => ({
       read: Voucher__factory.connect(address, provider!),
       write: Voucher__factory.connect(config.addresses.carbon.voucher, signer!),

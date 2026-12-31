@@ -286,6 +286,9 @@ export const tokenParserMap: Record<
 };
 
 export const handleConfigOverrides = (defaultConfig: AppConfig) => {
+  // Any visitor can save an override on /debug, and it could turn off the sanctions checks
+  if (defaultConfig.mode === 'production') return defaultConfig;
+
   const configOverride = lsService.getItem('configOverride');
 
   const currentConfig = { ...defaultConfig, ...configOverride };

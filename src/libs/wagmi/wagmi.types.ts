@@ -46,6 +46,8 @@ export interface CarbonWagmiProviderContext {
   isSupportedNetwork: boolean;
   switchNetwork: () => void;
   isUserBlocked: boolean;
+  isScreeningError: boolean;
+  retryScreening: () => void;
   isUncheckedSigner: boolean;
   setIsUncheckedSigner: (value: boolean) => void;
   getBalance: (address: string) => Promise<bigint>;

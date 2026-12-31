@@ -52,7 +52,23 @@ const carbonApi = {
   getCheck: async (): Promise<boolean> => {
     if (config.mode === 'development') return false;
     const res = await fetch(`/api/check`, { cache: 'no-store' });
-    return false;
+    // Anything but an explicit `false` counts as blocked
+    return (await res.json().catch(() => null)) !== false;
+  },
+  /** Return true if the wallet is sanctioned. Throws if it could not be checked */
+  screenWallet: async (address: string): Promise<boolean> => {
+    if (config.mode === 'development') return false;
+    const res = await fetch(`/api/screen`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ address }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const result = (await res.json()) as { blocked?: boolean };
+    if (!res.ok || typeof result.blocked !== 'boolean') {
+      throw new Error('Wallet could not be checked');
+    }
+    return result.blocked;
   },
   getTokens: () => {
     return get<Token[]>('tokens');

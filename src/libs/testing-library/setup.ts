@@ -66,3 +66,6 @@ vitest.mock('libs/wagmi/connectors', async (importOriginal) => {
     configConnectors: [mockedWallet],
   };
 });
+
+// Browsers have this, jsdom doesn't
+AbortSignal.timeout ??= () => new AbortController().signal;

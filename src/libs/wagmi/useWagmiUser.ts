@@ -10,7 +10,7 @@ import {
   type Connector,
 } from 'wagmi';
 import { type ConnectErrorType, type DisconnectErrorType } from '@wagmi/core';
-import { isAccountBlocked } from 'utils/restrictedAccounts';
+import { useWalletScreening } from './useWalletScreening';
 import { lsService } from 'services/localeStorage';
 import { errorMessages } from './wagmi.utils';
 import { clientToSigner } from './ethers';
@@ -51,19 +51,29 @@ export const useWagmiUser = ({
 
   const isSupportedNetwork = !accountChainId || accountChainId === chainId;
 
-  const isUserBlocked = isAccountBlocked(user);
+  // Always screen the connected wallet: debug settings (imposter, Tenderly) must not hide it
+  const signingAccount = walletAccount || user;
+  const screening = useWalletScreening(signingAccount);
 
   const { data: client } = useConnectorClient<Config>({ chainId });
 
   const [signer, setSigner] = useState<JsonRpcSigner>();
   useEffect(() => {
     if (!IS_TENDERLY_FORK || !isUncheckedSigner) {
-      if (!client) return;
-      clientToSigner(client).then(setSigner);
+      // A signer can't be created while the wallet is on another network, so wait for the switch
+      if (!client || !isSupportedNetwork) return;
+      // Switching accounts quickly must not leave the previous account's signer in place
+      let isCurrent = true;
+      clientToSigner(client)
+        .then((signer) => isCurrent && setSigner(signer))
+        .catch((error) => console.error('Wallet signer not ready', error));
+      return () => {
+        isCurrent = false;
+      };
     } else if (user) {
       setSigner(getUncheckedSigner(user));
     }
-  }, [client, user, isUncheckedSigner]);
+  }, [client, user, isUncheckedSigner, isSupportedNetwork]);
 
   const isManualConnection = useRef(false);
   const oldUser = useRef(user);
@@ -161,13 +171,21 @@ export const useWagmiUser = ({
     [disconnectAsync, setImposterAccount],
   );
 
+  // `signer` updates a moment after the account does, so make sure it's the one we checked
+  const canSign =
+    screening.isCleared &&
+    signer?.address.toLowerCase() === signingAccount?.toLowerCase();
+
   return {
     user,
-    signer,
+    // Every transaction needs the signer, so withholding it blocks them all
+    signer: canSign ? signer : undefined,
     currentConnector,
     connect,
     disconnect,
-    isUserBlocked,
+    isUserBlocked: screening.isBlocked,
+    isScreeningError: screening.isError,
+    retryScreening: screening.retry,
     isUncheckedSigner,
     setIsUncheckedSigner,
     isSupportedNetwork,

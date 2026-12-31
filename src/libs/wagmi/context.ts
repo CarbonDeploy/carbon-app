@@ -25,6 +25,8 @@ const defaultValue: CarbonWagmiProviderContext = {
   isSupportedNetwork: true,
   switchNetwork: () => {},
   isUserBlocked: false,
+  isScreeningError: false,
+  retryScreening: () => {},
   isUncheckedSigner: false,
   setIsUncheckedSigner: () => {},
   getBalance: async () => BigInt(0),
