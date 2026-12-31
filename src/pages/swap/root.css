@@ -1,3 +1,8 @@
+/* The Bridge tab has nothing to offer: the site's wallet supports one chain */
+.swap-widget .MuiAppBar-root .MuiTabs-root {
+  display: none;
+}
+
 .swap-widget .MuiTabs-root {
   position: relative;
   display: inline-flex;

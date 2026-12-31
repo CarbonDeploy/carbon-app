@@ -8,6 +8,7 @@ import { useCarbonInit } from 'libs/sdk/context';
 import { ErrorSDKStartSync } from 'components/core/error/ErrorSDKStartSync';
 import { carbonEvents } from 'services/events';
 import { ErrorUserBlocked } from 'components/core/error/ErrorUserBlocked';
+import { ErrorWalletScreening } from 'components/core/error/ErrorWalletScreening';
 import {
   Outlet,
   Pathnames,
@@ -70,6 +71,10 @@ export const MainContent: FC = () => {
 
   if (wagmi.isUserBlocked) {
     return <ErrorUserBlocked />;
+  }
+
+  if (wagmi.isScreeningError) {
+    return <ErrorWalletScreening />;
   }
 
   return <Outlet />;

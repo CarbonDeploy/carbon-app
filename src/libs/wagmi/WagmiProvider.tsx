@@ -1,4 +1,4 @@
-import { FC, ReactNode, useCallback } from 'react';
+import { FC, ReactNode, useCallback, useRef } from 'react';
 import { useWagmiTenderly } from 'libs/wagmi/useWagmiTenderly';
 import { useWagmiNetwork } from 'libs/wagmi/useWagmiNetwork';
 import { useWagmiImposter } from 'libs/wagmi/useWagmiImposter';
@@ -36,6 +36,8 @@ export const CarbonWagmiProvider: FC<{ children: ReactNode }> = ({
     connect,
     disconnect,
     isUserBlocked,
+    isScreeningError,
+    retryScreening,
     isUncheckedSigner,
     setIsUncheckedSigner,
     isSupportedNetwork,
@@ -46,9 +48,22 @@ export const CarbonWagmiProvider: FC<{ children: ReactNode }> = ({
   });
 
   const openConnect = useCallback(() => openModal('wallet'), [openModal]);
+  // An open confirmation window keeps the function it was given, so read the signer when it's used
+  const currentSigner = useRef(signer);
+  currentSigner.current = signer;
+  const signerAddress = signer?.address;
   const sendTransaction = useCallback(
-    (tx: TransactionRequest) => signer!.sendTransaction(tx),
-    [signer],
+    async (tx: TransactionRequest) => {
+      // Not ready, no longer cleared, or switched to another account since the window opened
+      if (
+        !currentSigner.current ||
+        currentSigner.current.address !== signerAddress
+      ) {
+        throw new Error('Wallet is not ready. Please try again.');
+      }
+      return currentSigner.current.sendTransaction(tx);
+    },
+    [signerAddress],
   );
   const getBalance = useCallback(
     (address: string) => {
@@ -90,6 +105,8 @@ export const CarbonWagmiProvider: FC<{ children: ReactNode }> = ({
         isSupportedNetwork,
         switchNetwork,
         isUserBlocked,
+        isScreeningError,
+        retryScreening,
         isUncheckedSigner,
         setIsUncheckedSigner,
         getBalance,

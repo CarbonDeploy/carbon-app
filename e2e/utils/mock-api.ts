@@ -117,6 +117,9 @@ export const mockApi = async (page: Page) => {
   await page.route('/api/check', (route) => {
     return route.fulfill({ json: false });
   });
+  await page.route('/api/screen', (route) => {
+    return route.fulfill({ json: { blocked: false } });
+  });
 
   await page.route('**/*/v1/activity?*', (route) => {
     return route.fulfill({ json: [] });

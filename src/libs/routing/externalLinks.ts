@@ -16,8 +16,7 @@ export const externalLinks = {
   litePaper: 'https://carbondefi.xyz/litepaper',
   whitepaper: 'https://carbondefi.xyz/whitepaper',
   roiLearnMore: 'https://faq.carbondefi.xyz/strategy-roi-and-apr',
-  treasuryGov:
-    'https://home.treasury.gov/policy-issues/financial-sanctions/recent-actions/20220808',
+  treasuryGov: 'https://ofac.treasury.gov/',
   whatIsOverlapping:
     'https://faq.carbondefi.xyz/what-is-an-overlapping-strategy#overlapping-budget-dynamics',
 };

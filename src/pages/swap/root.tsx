@@ -2,19 +2,14 @@ import { OpenOceanWidget } from '@openocean.finance/widget';
 import type { WidgetConfig } from '@openocean.finance/widget';
 import './root.css';
 import { memo, useRef, useState, useEffect } from 'react';
-import { WagmiContext } from 'wagmi';
+import { useWagmi } from 'libs/wagmi';
+import { useModal } from 'hooks/useModal';
+import { ErrorUnsupportedNetwork } from 'components/core/error/ErrorUnsupportedNetwork';
+import { ErrorUserBlocked } from 'components/core/error/ErrorUserBlocked';
+import { ErrorWalletScreening } from 'components/core/error/ErrorWalletScreening';
 
 // Memoized widget wrapper to prevent unnecessary re-renders
 const MemoizedOpenOceanWidget = memo(OpenOceanWidget);
-
-// Component that resets wagmi context so widget uses its own wallet management
-const WagmiContextReset = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <WagmiContext.Provider value={null as any}>
-      {children}
-    </WagmiContext.Provider>
-  );
-};
 
 // Static config object - defined outside component to prevent recreation
 const staticWidgetConfig: WidgetConfig = {
@@ -112,22 +107,19 @@ const staticWidgetConfig: WidgetConfig = {
       },
     },
   },
-  chains: {
-    // Left out because OpenOcean lists them with null metamask/nativeToken, and one such chain crashes WalletConnect:
-    // Harmony 1666600000, Metis 1088, Kava 2222, Telos 40, Manta 169, TAC 239
-    allow: [
-      56, 1, 1151111081099710, 42161, 10, 324, 137, 43114, 250, 146, 80094,
-      8453, 59144, 534352, 81457, 34443, 5000, 130, 999, 14, 1923, 1101, 100,
-      30, 1329, 204, 42220, 1625, 33139, 25, 1313161554, 1285, 10143, 999, 9745,
-      98866, 20000000000001,
-    ],
-  },
+  // The widget uses the site's own wallet, which only supports this chain and has passed the sanctions check
+  chains: { allow: [56] },
+  // We can't screen a wallet typed in as the receiver, and the site has its own wallet menu
+  hiddenUI: ['toAddress', 'walletMenu'],
   defaultChain: 56,
-  defaultFromToken: '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE',
+  // The widget lists BNB under this address. With any other, it can't find the wallet's balance
+  defaultFromToken: '0x0000000000000000000000000000000000000000',
   defaultToToken: '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d',
 };
 
 export const SwapPage = () => {
+  const wagmi = useWagmi();
+  const { openModal } = useModal();
   // Delay render to avoid hydration flicker
   const [isMounted, setIsMounted] = useState(false);
 
@@ -138,26 +130,27 @@ export const SwapPage = () => {
   // Create config with stable walletConfig only once
   const widgetConfig = useRef<WidgetConfig>({
     ...staticWidgetConfig,
-    walletConfig: {
-      walletConnect: {
-        projectId: '58ec9bbdd29b5b2520b2a13587f00474',
-      },
-      coinbase: {
-        appName: 'DNA',
-      },
-    },
+    walletConfig: { onConnect: () => openModal('wallet') },
   }).current;
+
+  // This page skips the checks in MainContent
+  if (!wagmi.isSupportedNetwork) return <ErrorUnsupportedNetwork />;
+  if (wagmi.isUserBlocked) return <ErrorUserBlocked />;
+  if (wagmi.isScreeningError) return <ErrorWalletScreening />;
+
+  // The widget signs with the connected wallet directly, so only show it once that wallet is cleared
+  const isChecking = !!wagmi.user && !wagmi.signer;
 
   return (
     <div className="swap-widget mx-auto flex w-full justify-center py-16 px-16 md:py-32 md:px-0">
       <div className="overflow-hidden rounded-2xl surface border border-white/20 w-full max-w-[520px]">
         <div className="p-12 md:p-24">
-          {isMounted ? (
-            <WagmiContextReset>
-              <MemoizedOpenOceanWidget integrator="DNA" config={widgetConfig} />
-            </WagmiContextReset>
+          {isMounted && !isChecking ? (
+            <MemoizedOpenOceanWidget integrator="DNA" config={widgetConfig} />
           ) : (
-            <div className="h-[500px]" />
+            <div className="h-[500px] grid place-items-center" role="status">
+              {isChecking && 'Checking your wallet...'}
+            </div>
           )}
         </div>
       </div>
